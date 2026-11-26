@@ -6,7 +6,7 @@ import { absoluteUrl } from "@/lib/seo";
 export const dynamic = "force-static";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticPages: MetadataRoute.Sitemap = ["/", "/blog", "/projects", "/oss"].map((pathname) => ({
+  const staticPages: MetadataRoute.Sitemap = ["/", "/blog", "/resources", "/projects", "/oss"].map((pathname) => ({
     url: absoluteUrl(pathname),
     changeFrequency: pathname === "/" ? "weekly" : "monthly",
     priority: pathname === "/" ? 1 : 0.7,

@@ -5,7 +5,7 @@ const config: Config = {
   content: [
     "./app/**/*.{ts,tsx,md,mdx}",
     "./components/**/*.{ts,tsx}",
-    "./content/**/*.{md,mdx}",
+    "./content/blog/**/*.{md,mdx}",
   ],
   theme: {
     extend: {
