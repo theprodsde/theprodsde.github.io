@@ -4,10 +4,11 @@ import path from "node:path";
 const outDir = path.resolve("out");
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://theprodsde.github.io").replace(/\/$/, "");
 const failures = [];
+const isOutputFile = (relativeFile) => fs.statSync(path.join(outDir, relativeFile)).isFile();
 
 if (!fs.existsSync(outDir)) failures.push("out/ does not exist; run npm run build first");
 const htmlFiles = fs.existsSync(outDir)
-  ? fs.readdirSync(outDir, { recursive: true }).filter((file) => String(file).endsWith(".html") && !/^google[a-f0-9]+\.html$/i.test(String(file).split(/[\\/]/).pop()))
+  ? fs.readdirSync(outDir, { recursive: true }).filter((file) => isOutputFile(file) && String(file).endsWith(".html") && !/^google[a-f0-9]+\.html$/i.test(String(file).split(/[\\/]/).pop()))
   : [];
 const titles = new Map();
 const descriptions = new Map();
@@ -42,7 +43,7 @@ for (const [, files] of descriptions) {
 
 if (fs.existsSync(outDir)) {
   const output = fs.readdirSync(outDir, { recursive: true })
-    .filter((file) => String(file).endsWith(".html") || String(file).endsWith(".xml") || String(file).endsWith(".txt"))
+    .filter((file) => isOutputFile(file) && (String(file).endsWith(".html") || String(file).endsWith(".xml") || String(file).endsWith(".txt")))
     .map((file) => fs.readFileSync(path.join(outDir, file), "utf8"))
     .join("\\n");
   if (/(?:ghp_(?!your_token_here)[A-Za-z0-9]{20,}|github_pat_(?!your_token_here)[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{20,}|sk-[0-9A-Za-z]{20,})/.test(output)) failures.push("possible credential pattern found in production output");
