@@ -12,6 +12,13 @@ const htmlFiles = fs.existsSync(outDir)
   : [];
 const titles = new Map();
 const descriptions = new Map();
+const interactiveGuideUrl = `${siteUrl}/resources/neetcode-150/NeetCode150_Interactive.html`;
+const interactiveGuidePath = path.join(
+  outDir,
+  "resources",
+  "neetcode-150",
+  "NeetCode150_Interactive.html",
+);
 
 for (const relativeFile of htmlFiles) {
   const file = path.join(outDir, relativeFile);
@@ -56,6 +63,17 @@ else {
   if (!sitemap.includes("<urlset") || !sitemap.includes("</urlset>")) failures.push("invalid sitemap XML envelope");
   if (sitemap.includes("localhost") || sitemap.includes("staging")) failures.push("sitemap contains a staging/localhost URL");
   if ([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].some(([, url]) => !url.startsWith(`${siteUrl}/`) && url !== siteUrl)) failures.push("sitemap contains a non-production URL");
+  if (!sitemap.includes(`<loc>${interactiveGuideUrl}</loc>`)) failures.push("sitemap is missing the NeetCode 150 interactive guide");
+}
+
+if (!fs.existsSync(interactiveGuidePath)) failures.push("missing built NeetCode 150 interactive guide");
+else {
+  const guideHtml = fs.readFileSync(interactiveGuidePath, "utf8");
+  const canonical = guideHtml.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']*)/i)?.[1];
+  const openGraphUrl = guideHtml.match(/<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']*)/i)?.[1];
+  if (canonical !== interactiveGuideUrl) failures.push("NeetCode 150 guide canonical does not match its public URL");
+  if (openGraphUrl !== interactiveGuideUrl) failures.push("NeetCode 150 guide Open Graph URL does not match its public URL");
+  if (!guideHtml.includes('<section class="seo-overview"')) failures.push("NeetCode 150 guide is missing its static overview");
 }
 
 const robotsPath = path.join(outDir, "robots.txt");

@@ -6,6 +6,7 @@
   --font-syne: "Syne", sans-serif;
   --font-inter: "Inter", sans-serif;
   --font-jetbrains: "JetBrains Mono", monospace;
+  --page-gutter: clamp(0.75rem, 2.5vw, 1.5rem);
 }
 
 @layer base {
@@ -35,12 +36,14 @@
   /* ── Layout container ─────────────────────────────────────── */
   /* Single source of truth for page width + horizontal padding  */
   .container-page {
-    @apply max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8;
+    @apply max-w-6xl mx-auto w-full;
+    padding-inline: var(--page-gutter);
   }
 
   /* Reading-width container for prose/detail pages */
   .container-prose {
-    @apply max-w-3xl mx-auto w-full px-4 sm:px-6;
+    @apply max-w-3xl mx-auto w-full;
+    padding-inline: var(--page-gutter);
   }
 
   /* Responsive section vertical rhythm */
