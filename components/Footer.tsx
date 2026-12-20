@@ -139,10 +139,18 @@ export default function Footer() {
             </Link>
           </div>
 
-          {/* Copyright */}
-          <p className="text-xs text-text-muted whitespace-nowrap">
-            © {new Date().getFullYear()} TheProdSDE
-          </p>
+          {/* Services + copyright */}
+          <div className="flex items-center gap-4">
+            <Link
+              href="/services"
+              className="text-xs font-medium text-text-muted hover:text-lime transition-colors whitespace-nowrap"
+            >
+              Consulting services
+            </Link>
+            <p className="text-xs text-text-muted whitespace-nowrap">
+              © {new Date().getFullYear()} TheProdSDE
+            </p>
+          </div>
         </div>
       </div>
     </footer>

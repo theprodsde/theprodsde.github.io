@@ -10,6 +10,7 @@ const links = [
   { href: "/resources", label: "Resources" },
   { href: "/projects", label: "Projects" },
   { href: "/oss", label: "OSS" },
+  { href: "/services", label: "Services" },
 ];
 
 export default function Nav() {

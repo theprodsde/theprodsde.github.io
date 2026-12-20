@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/resources/neetcode-150/NeetCode150_Interactive.html",
     "/projects",
     "/oss",
+    "/services",
   ].map((pathname) => ({
     url: absoluteUrl(pathname),
     changeFrequency: pathname === "/" ? "weekly" : "monthly",
