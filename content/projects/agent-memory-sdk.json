@@ -1,0 +1,14 @@
+{
+  "featured": true,
+  "hideFromSite": false,
+  "idea": "Memory for AI agents that can say no: every recall returns replay, restore, verify, or none — with explainable scores — instead of blindly injecting stale or unauthorised context.",
+  "tags": [
+    "python",
+    "ai-agents",
+    "agent-memory",
+    "mcp",
+    "llm-agents",
+    "evaluation"
+  ],
+  "why": "Most agent memory retrieves and injects; stale facts, poisoned writes, and irrelevant chunks then silently shape answers. agent-memory-sdk adds a deterministic decision layer — validity intervals, supersede edges, provenance quarantine, temporal-authority rules — and a decision-safety benchmark suite (244 planned ops, fixed denominator, mandatory negative controls) that publishes its own failures. Used where answers repeat and facts go stale: support agents, coding agents, on-call systems. Not a document-RAG index or a source-of-truth database. On PyPI and the MCP Registry; external contributors are actively extending the benchmark."
+}
