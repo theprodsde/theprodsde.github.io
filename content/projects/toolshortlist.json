@@ -1,7 +1,7 @@
 {
   "featured": false,
   "hideFromSite": false,
-  "idea": "Namespace-first tool routing for agents with 400+ tools: recipes, a compact capability index, and a recursive namespace tree shortlist the right tools within a token budget \u2014 with measured Recall@k and selection accuracy.",
+  "idea": "No-LLM tool routing for agents with hundreds to tens of thousands of tools: BM25 fast path, clause-max embedding, discovery entrypoints and a token budget shortlist the right tools \u2014 measured on public MCP-Atlas and ToolRet data, losses included.",
   "tags": [
     "python",
     "ai-agents",
@@ -10,5 +10,5 @@
     "llm-agents",
     "token-efficiency"
   ],
-  "why": "An agent with 400-500 tools cannot put every schema in context: 75k-150k tokens per turn before the user speaks, and selection quality degrades in the flat list. toolshortlist routes the query through recipes and a recursive namespace tree, loads only the leaf subset, escapes when screening is wrong, and proves with stage-wise Recall@k on a held-out labelled set that the right tool was in the subset. Requirements-first: founding docs before code."
+  "why": "An agent with 400-500 tools cannot put every schema in context: 75k-150k tokens per turn before the user speaks, and selection quality degrades in the flat list. toolshortlist is now an installable package (Router API, expand/abstain with reasons, offline examples) with a reproducible scaling curve: 40/98-tool settings saturate, MCP-Atlas 331 tools cold Recall@10 0.375 (bar 0.35 crossed; completeness@20 0.106 vs 0.15 bar not yet met), ToolRet 44,453 tools hybrid Recall@10 0.398. Opt-in usage history reaches 0.511/0.326 but much of that is popular-tool reuse, so it is never blended into the cold headline. Requirements-first: founding docs before code."
 }
