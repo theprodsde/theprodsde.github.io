@@ -83,13 +83,17 @@ export async function getProjects(): Promise<Project[]> {
       // Explicit opt-out
       if (meta?.hideFromSite) continue;
 
-      // Fall back to GitHub data when no JSON exists
-      const description = repo.description ?? "";
+      // Fall back to GitHub data when no JSON exists. A repo with no
+      // description and no JSON must still get a meta description, or
+      // the SEO check fails the nightly build.
+      const description =
+        repo.description?.trim() ||
+        `${repo.name} — an open-source project by TheProdSDE.`;
       projects.push({
         name: repo.name,
         slug: repo.name.toLowerCase(),
         description,
-        idea: meta?.idea ?? description,
+        idea: meta?.idea?.trim() || description,
         why: meta?.why ?? "",
         tags: meta?.tags ?? repo.topics ?? [],
         featured: meta?.featured ?? false,
