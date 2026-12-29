@@ -5,7 +5,7 @@
 [![Deploy](https://github.com/TheProdSDE/theprodsde.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/TheProdSDE/theprodsde.github.io/actions/workflows/deploy.yml)
 [![CI](https://github.com/TheProdSDE/theprodsde.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/TheProdSDE/theprodsde.github.io/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-![Node](https://img.shields.io/badge/node-20%2B-brightgreen)
+![Node](https://img.shields.io/badge/node-22.12%2B-brightgreen)
 ![Next.js](https://img.shields.io/badge/Next.js-16-black)
 [![Last commit](https://img.shields.io/github/last-commit/TheProdSDE/theprodsde.github.io)](https://github.com/TheProdSDE/theprodsde.github.io/commits/main)
 
@@ -31,7 +31,7 @@ No database. No server. No hosting bill. Deploys to GitHub Pages via a one-file 
 |---|---|
 | Framework | Next.js 16 (App Router, static export) |
 | Styling | Tailwind CSS 3 + `@tailwindcss/typography` |
-| Content | MDX via `@next/mdx` + `gray-matter` |
+| Content | Markdown via `marked` + `sanitize-html`; `gray-matter` frontmatter; Mermaid diagrams |
 | Blog sources | Medium RSS · Dev.to API · local `.mdx` files |
 | Projects | GitHub REST API (`/users/:user/repos`) |
 | Fonts | Syne (display) · Inter (body) · JetBrains Mono |
@@ -194,7 +194,7 @@ flowchart LR
 
     subgraph CI["GitHub Actions — deploy.yml"]
         direction TB
-        C["checkout"] --> N["node 20\nnpm ci"]
+        C["checkout"] --> N["node 26\nnpm ci"]
         N --> B["npm run build\nout/ + .nojekyll"]
         B --> U["upload artifact\nactions/upload-pages-artifact"]
     end
@@ -208,7 +208,8 @@ flowchart LR
 
 ## Running locally
 
-**Prerequisites:** Node.js 20+, npm
+**Prerequisites:** Node.js 22.12+, npm (CI uses Node 26). The minimum supports
+the patched HTML sanitizer used for Markdown and remote READMEs.
 
 ```bash
 # Clone
@@ -234,6 +235,52 @@ npm run build    # Static export → out/
 npm run lint     # ESLint
 npm run test     # Vitest unit tests
 ```
+
+### Production preview and quality checks
+
+```bash
+npm run build
+node scripts/serve-static.mjs
+```
+
+Open `http://127.0.0.1:3002`. This local-only preview serves the exported files;
+`next start` is not a static-export server. The preview also resolves Next 16.3's
+Windows nested segment-payload filenames without disabling link prefetch or
+substituting HTML for missing payloads. Missing resources still return 404.
+
+```bash
+npx playwright test --workers=2
+npm run seo:check
+```
+
+Playwright starts its own preview when needed. The quality suite scans every
+exported page route and the interactive study guide at desktop/mobile widths
+using axe WCAG A/AA rules and best practices. It also checks reflow, 200% text
+zoom, keyboard navigation, font fallbacks, browser errors and preview HTTP
+boundaries. Code examples remain literal and keyboard-scrollable; prose links
+remain distinguishable without color alone.
+
+Self-hosted fonts use `font-display: optional` with Next.js metric-adjusted
+fallbacks. If a font misses its initial rendering window, the fallback remains
+for that page view instead of rewrapping headings and tags after first paint.
+Preloaded or cached fonts still provide the intended typography when available.
+The quality suite holds font responses until after first paint and verifies that
+mobile heading and tag positions do not change when those responses arrive.
+
+Articles and project READMEs support semantic GFM tables, nested lists, and
+fenced Mermaid diagrams. Tables are included in the static HTML and scroll
+within a keyboard-focusable region on small screens. Mermaid loads only on
+pages containing diagrams; diagrams retain readable intrinsic sizing rather
+than shrinking their labels to fit a phone. Source remains available without
+JavaScript and opens automatically if rendering fails. Markdown HTML is
+sanitized, and Mermaid uses strict security mode; arbitrary MDX/JSX is not executed.
+
+Automated checks do not establish full accessibility conformance. Screen-reader
+and real-device checks remain separate. Performance measurements should use a
+production export, repeat cold-cache samples sequentially, and record viewport,
+network/CPU throttling, LCP, CLS, interaction timing and errors. This repository
+has no agreed numerical performance budget; localhost results are not field
+Core Web Vitals or GitHub Pages CDN measurements.
 
 ---
 
@@ -301,6 +348,12 @@ Push to `main` — the [deploy workflow](.github/workflows/deploy.yml) takes it 
 5. Update the hero copy, quote, and social links in `app/page.tsx` and `components/SocialLinks.tsx`
 6. Add your `GH_PAT` secret in repo Settings → Secrets → Actions
 7. Push — your site is live at `https://<your-username>.github.io`
+
+For GitHub discovery, use accurate repository topics such as `portfolio-template`,
+`blog-template`, `developer-blog`, `nextjs`, `react`, `typescript`, `github-pages`
+and `rss`. Customize the content, branding, social links and canonical URLs
+before sharing a fork. Topics help people find relevant projects; they do not
+guarantee traffic or stars.
 
 ---
 

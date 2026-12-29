@@ -3,9 +3,6 @@
 @tailwind utilities;
 
 :root {
-  --font-syne: "Syne", sans-serif;
-  --font-inter: "Inter", sans-serif;
-  --font-jetbrains: "JetBrains Mono", monospace;
   --page-gutter: clamp(0.75rem, 2.5vw, 1.5rem);
 }
 
@@ -113,6 +110,70 @@
   }
 }
 
+.markdown-table {
+  overflow-x: auto;
+  max-width: 100%;
+  margin-block: 1.5em;
+  border: 1px solid #30384a;
+  border-radius: 0.5rem;
+}
+
+.markdown-table table {
+  width: 100%;
+  min-width: 32rem;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.markdown-table th,
+.markdown-table td {
+  padding: 0.75rem 1rem;
+  vertical-align: top;
+}
+
+.markdown-table th {
+  background: #18202e;
+  color: #f0f2f7;
+}
+
+.markdown-table tbody tr:nth-child(even) {
+  background: #10141d;
+}
+
+.markdown-diagram {
+  margin-block: 2em;
+  padding: 1rem;
+  border: 1px solid #30384a;
+  border-radius: 0.5rem;
+  background: #10141d;
+}
+
+.markdown-diagram figcaption,
+.markdown-diagram summary {
+  color: #b7c0d1;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.markdown-diagram summary {
+  cursor: pointer;
+  padding-block: 0.5rem;
+}
+
+.mermaid-canvas {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 1rem;
+}
+
+.mermaid-canvas svg {
+  display: block;
+  max-width: none;
+  height: auto;
+  margin-inline: auto;
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -126,4 +187,14 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #C8F04B33;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    transition: none !important;
+  }
 }

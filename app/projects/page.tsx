@@ -36,12 +36,12 @@ export default async function ProjectsPage() {
         <>
           {featured.length > 0 && (
             <div className="mb-10 sm:mb-12">
-              <h2 className="text-xs font-mono text-text-muted uppercase tracking-widest mb-4">
+              <h2 className="font-display font-semibold text-lg text-text-primary mb-6">
                 Featured
               </h2>
-              <div className="card-grid">
+              <div className="divide-y divide-border">
                 {featured.map((p) => (
-                  <ProjectCard key={p.slug} project={p} />
+                  <ProjectCard key={p.slug} project={p} editorial showMetadata />
                 ))}
               </div>
             </div>
@@ -50,13 +50,13 @@ export default async function ProjectsPage() {
           {rest.length > 0 && (
             <div>
               {featured.length > 0 && (
-                <h2 className="text-xs font-mono text-text-muted uppercase tracking-widest mb-4">
+                <h2 className="font-display font-semibold text-lg text-text-primary mb-6">
                   All Projects
                 </h2>
               )}
-              <div className="card-grid">
+              <div className="divide-y divide-border">
                 {rest.map((p) => (
-                  <ProjectCard key={p.slug} project={p} />
+                  <ProjectCard key={p.slug} project={p} editorial showMetadata />
                 ))}
               </div>
             </div>

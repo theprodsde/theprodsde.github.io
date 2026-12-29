@@ -14,26 +14,33 @@ const langColors: Record<string, string> = {
   Shell: "#89e051",
 };
 
-export default function ProjectCard({ project }: { project: Project }) {
+export default function ProjectCard({ project, editorial = false, showMetadata = false }: { project: Project; editorial?: boolean; showMetadata?: boolean }) {
   return (
-    <div className="card group flex flex-col gap-4">
+    <div className={editorial ? "group grid gap-4 py-7 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:grid-rows-[min-content_1fr_auto] md:gap-x-12" : "card group flex flex-col gap-4"}>
       <div className="flex items-start justify-between gap-2">
-        <h3 className="font-display font-semibold text-text-primary text-base leading-snug">
+        <h3 className={`font-display font-semibold text-text-primary leading-snug ${editorial ? "text-xl break-words min-w-0" : "text-base"}`}>
           {project.name}
         </h3>
-        <div className="flex items-center gap-1.5 shrink-0 text-text-muted text-xs">
+        {(!editorial || showMetadata) && <div className="flex items-center gap-1.5 shrink-0 text-text-muted text-xs">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
           </svg>
           {project.stars}
-        </div>
+        </div>}
       </div>
 
-      <p className="text-sm text-text-muted leading-relaxed flex-1 line-clamp-2">
+      <p className={`text-sm text-text-muted leading-relaxed ${editorial ? "md:col-start-1 md:row-start-2" : "flex-1 line-clamp-2"}`}>
         {project.idea}
       </p>
 
-      <div className="flex flex-wrap gap-1.5">
+      {editorial && project.why && (
+        <p className="text-sm text-text-muted leading-relaxed md:col-start-2 md:row-start-1 md:row-span-2">
+          <span className="block text-text-primary font-medium mb-1">Why it exists</span>
+          {project.why}
+        </p>
+      )}
+
+      {(!editorial || showMetadata) && <div className={`flex flex-wrap gap-1.5 ${editorial ? "md:col-span-2" : ""}`}>
         {project.language && (
           <span className="tag flex items-center gap-1">
             <span
@@ -48,12 +55,12 @@ export default function ProjectCard({ project }: { project: Project }) {
             {tag}
           </span>
         ))}
-      </div>
+      </div>}
 
-      <div className="flex items-center gap-2 pt-1">
+      <div className={`flex items-center pt-1 ${editorial ? "flex-wrap gap-4 md:col-span-2" : "gap-2"}`}>
         <Link
           href={`/projects/${project.slug}`}
-          className="btn-ghost text-xs px-3 py-1.5"
+          className={editorial ? "inline-flex items-center gap-2 text-sm text-lime underline underline-offset-4 py-2" : "btn-ghost text-xs px-3 py-1.5"}
         >
           More info
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -64,7 +71,7 @@ export default function ProjectCard({ project }: { project: Project }) {
           href={project.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-ghost text-xs px-3 py-1.5"
+          className={editorial ? "inline-flex items-center gap-2 text-sm text-text-muted hover:text-lime py-2" : "btn-ghost text-xs px-3 py-1.5"}
           aria-label={`View ${project.name} on GitHub`}
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">

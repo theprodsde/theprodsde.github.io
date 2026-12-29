@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getProjects, getRepoReadme } from "@/lib/github";
 import { mdToHtml } from "@/lib/text";
 import { absoluteUrl, jsonLd, pageMetadata } from "@/lib/seo";
+import MarkdownContent from "@/components/MarkdownContent";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -64,7 +65,7 @@ export default async function ProjectDetailPage({ params }: Props) {
     <div className="container-prose py-12 sm:py-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([projectJsonLd, breadcrumbJsonLd]) }} />
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-text-muted mb-10">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-text-muted mb-10">
         <Link href="/" className="hover:text-lime transition-colors">
           Home
         </Link>
@@ -73,7 +74,7 @@ export default async function ProjectDetailPage({ params }: Props) {
           Projects
         </Link>
         <span>/</span>
-        <span className="text-text-primary">{project.name}</span>
+        <span className="text-text-primary break-words min-w-0">{project.name}</span>
       </nav>
 
       {/* Header */}
@@ -89,7 +90,7 @@ export default async function ProjectDetailPage({ params }: Props) {
           </span>
         </div>
 
-        <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-text-primary mb-4 leading-tight">
+        <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-text-primary mb-4 leading-tight break-words">
           {project.name}
         </h1>
 
@@ -140,13 +141,14 @@ export default async function ProjectDetailPage({ params }: Props) {
             README
           </h2>
           <article
-            className="prose prose-invert prose-base max-w-none
+            className="prose prose-invert prose-base max-w-none break-words
               prose-headings:font-display prose-headings:font-bold
-              prose-a:text-lime prose-a:no-underline hover:prose-a:underline
+              prose-a:text-lime prose-a:underline prose-a:underline-offset-4
               prose-code:font-mono prose-pre:bg-surface prose-pre:border prose-pre:border-border
               border border-border rounded-xl p-6 sm:p-8"
-            dangerouslySetInnerHTML={{ __html: mdToHtml(readme) }}
-          />
+          >
+            <MarkdownContent html={mdToHtml(readme, project.githubUrl)} />
+          </article>
         </section>
       )}
 

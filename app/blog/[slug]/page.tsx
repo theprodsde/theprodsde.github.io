@@ -1,12 +1,13 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getDirectPosts, getAllPosts } from "@/lib/posts";
-import { mdToHtml } from "@/lib/text";
+import { articleContent } from "@/lib/text";
 import matter from "gray-matter";
 import fs from "fs";
 import path from "path";
 import Link from "next/link";
 import { absoluteUrl, jsonLd, pageMetadata, SITE_NAME } from "@/lib/seo";
+import MarkdownContent from "@/components/MarkdownContent";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -65,6 +66,7 @@ export default async function BlogPostPage({ params }: Props) {
   if (!raw) notFound();
 
   const { content } = matter(raw);
+  const article = articleContent(content);
   const relatedPosts = getDirectPosts()
     .filter((candidate) => candidate.slug !== post.slug)
     .map((candidate) => ({
@@ -110,7 +112,7 @@ export default async function BlogPostPage({ params }: Props) {
   return (
     <div className="container-prose py-12 sm:py-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([articleJsonLd, breadcrumbJsonLd]) }} />
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-text-muted mb-8">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-text-muted mb-8">
         <Link href="/">Home</Link><span aria-hidden="true">/</span>
         <Link href="/blog">Writing</Link><span aria-hidden="true">/</span>
         <span className="text-text-primary" aria-current="page">{post.title}</span>
@@ -143,12 +145,27 @@ export default async function BlogPostPage({ params }: Props) {
         )}
       </div>
 
-      <article className="prose prose-invert prose-lg max-w-none
+      {article.headings.length > 1 && (
+        <details className="mb-8 border-y border-border py-4">
+          <summary className="cursor-pointer text-sm font-medium text-text-primary py-1">On this page</summary>
+          <nav aria-label="On this page" className="mt-3">
+            <ul className="space-y-1">
+              {article.headings.map((heading) => (
+                <li key={heading.id} className={heading.level === 3 ? "pl-4" : ""}>
+                  <a href={`#${heading.id}`} className="inline-block py-1 text-sm text-text-muted hover:text-lime underline underline-offset-4 decoration-border">{heading.title}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </details>
+      )}
+
+      <article className="prose prose-invert prose-lg max-w-none break-words
         prose-headings:font-display prose-headings:font-bold
-        prose-a:text-lime prose-a:no-underline hover:prose-a:underline
+        prose-headings:scroll-mt-24
+        prose-a:text-lime prose-a:underline prose-a:underline-offset-4
         prose-code:font-mono prose-pre:bg-surface prose-pre:border prose-pre:border-border">
-        {/* MDX content rendered as plain HTML — for full MDX, use next-mdx-remote or similar */}
-        <div dangerouslySetInnerHTML={{ __html: mdToHtml(content) }} />
+        <MarkdownContent html={article.html} />
       </article>
 
       {relatedPosts.length > 0 && (

@@ -8,21 +8,21 @@ import { AUTHOR_NAME, AUTHOR_URL, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  display: "swap",
+  display: "optional",
 });
 
 const syne = Syne({
   variable: "--font-syne",
   subsets: ["latin"],
   weight: ["400", "600", "700", "800"],
-  display: "swap",
+  display: "optional",
 });
 
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
   weight: ["400", "500"],
-  display: "swap",
+  display: "optional",
 });
 
 export const metadata: Metadata = {
@@ -100,8 +100,11 @@ export default function RootLayout({
             ]).replace(/</g, "\\u003c"),
           }}
         />
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-lime focus:text-ink focus:px-4 focus:py-3">
+          Skip to content
+        </a>
         <Nav />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
         <Footer />
       </body>
     </html>

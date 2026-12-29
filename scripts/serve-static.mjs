@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
-import { extname, isAbsolute, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, isAbsolute, relative, resolve, sep } from "node:path";
 
 const root = resolve("out");
 const contentTypes = new Map([
@@ -11,7 +11,21 @@ const contentTypes = new Map([
   [".json", "application/json; charset=utf-8"],
   [".png", "image/png"],
   [".svg", "image/svg+xml"],
+  [".txt", "text/plain; charset=utf-8"],
+  [".woff2", "font/woff2"],
 ]);
+
+async function readExport(filePath) {
+  try {
+    return await readFile(filePath);
+  } catch (error) {
+    if (error.code !== "ENOENT" && error.code !== "ENOTDIR") throw error;
+    const segment = /^(__next\.[^.]+)\.(.+)\.txt$/.exec(basename(filePath));
+    if (!segment || segment[2].split(".").some((part) => !part)) throw error;
+    // Next 16.3 exports Windows segment separators as directories rather than dots.
+    return readFile(resolve(dirname(filePath), segment[1], ...segment[2].split(".")) + ".txt");
+  }
+}
 
 async function handleRequest(request, response) {
   if (request.method !== "GET" && request.method !== "HEAD") {
@@ -38,8 +52,10 @@ async function handleRequest(request, response) {
   }
 
   try {
-    if ((await stat(filePath)).isDirectory()) filePath = resolve(filePath, "index.html");
-    const contents = await readFile(filePath);
+    if (!/^__next\..+\.txt$/.test(basename(filePath)) && (await stat(filePath)).isDirectory()) {
+      filePath = resolve(filePath, "index.html");
+    }
+    const contents = await readExport(filePath);
     response.writeHead(200, {
       "Content-Type": contentTypes.get(extname(filePath)) ?? "application/octet-stream",
     });

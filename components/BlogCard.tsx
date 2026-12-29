@@ -15,9 +15,47 @@ function formatDate(iso: string) {
   });
 }
 
-export default function BlogCard({ post }: { post: BlogPost }) {
+export default function BlogCard({ post, variant = "card" }: { post: BlogPost; variant?: "card" | "lead" | "row" | "list" }) {
   const badge = sourceBadge[post.source];
   const isExternal = post.source !== "direct";
+  const excerpt = isExternal && post.readingTime
+    ? post.excerpt.replace(/^\s*\d+(?:\s*[-\u2013\u2014]\s*\d+)?\s+min(?:ute)?s?\s+read\b[\s:|\u00b7\u2013\u2014-]*/i, "")
+    : post.excerpt;
+
+  if (variant !== "card") {
+    return (
+      <Link
+        href={post.url}
+        target={isExternal ? "_blank" : undefined}
+        rel={isExternal ? "noopener noreferrer" : undefined}
+        className="group flex flex-col items-start no-underline"
+      >
+        {variant !== "row" && post.thumbnail && (
+          <div className={`w-full aspect-video overflow-hidden mb-6 ${variant === "list" ? "max-w-sm" : ""}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={post.thumbnail} alt={post.title} loading={variant === "list" ? "lazy" : undefined} className="w-full h-full object-cover" />
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted mb-3">
+          <time dateTime={post.date}>{formatDate(post.date)}</time>
+          {post.readingTime ? <span>{post.readingTime} min read</span> : null}
+          {isExternal && <span>{badge.label}</span>}
+        </div>
+        <h3 className={`font-display font-semibold text-text-primary leading-tight tracking-tight group-hover:text-lime transition-colors ${variant === "lead" ? "text-2xl sm:text-3xl lg:text-4xl max-w-[22ch]" : variant === "list" ? "text-xl sm:text-2xl max-w-prose" : "text-lg sm:text-xl"}`}>
+          {post.title}
+        </h3>
+        <p className={`text-text-muted leading-relaxed mt-4 max-w-prose ${variant === "lead" ? "text-base sm:text-lg" : "text-sm line-clamp-3"}`}>
+          {excerpt}
+        </p>
+        {variant === "list" && post.tags.length > 0 && (
+          <p className="mt-4 text-xs text-text-muted">{post.tags.slice(0, 3).join(" / ")}</p>
+        )}
+        <span className={`text-sm text-lime underline underline-offset-4 decoration-lime/40 group-hover:decoration-lime ${variant === "lead" ? "mt-6" : "mt-4"}`}>
+          Read article
+        </span>
+      </Link>
+    );
+  }
 
   return (
     <Link
@@ -49,7 +87,7 @@ export default function BlogCard({ post }: { post: BlogPost }) {
       </h3>
 
       <p className="text-sm text-text-muted leading-relaxed line-clamp-3 flex-1">
-        {post.excerpt}
+        {excerpt}
       </p>
 
       <div className="flex items-center justify-between mt-auto pt-2">
