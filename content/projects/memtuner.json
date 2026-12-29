@@ -1,0 +1,15 @@
+{
+  "featured": false,
+  "hideFromSite": false,
+  "idea": "Benchmark and tune AI agent memory retrieval: sweep embeddings, BM25/hybrid fusion, reranking and temporal decay, then get one report with the best operating point.",
+  "tags": [
+    "python",
+    "ai-agents",
+    "agent-memory",
+    "benchmark",
+    "bm25",
+    "embeddings",
+    "reranking"
+  ],
+  "why": "MemTuner answers which combination of memory type, retrieval strategy, embedding model, BM25 weight, reranker and decay gives the best recall-precision tradeoff on your corpus, with tail-latency percentiles and reliability flags so small-sample p99.99 is never quoted as fact."
+}

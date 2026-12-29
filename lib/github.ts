@@ -75,10 +75,10 @@ export async function getProjects(): Promise<Project[]> {
 
     const projects: Project[] = [];
     for (const repo of repos) {
-      // Skip forks unless explicitly opted in via JSON
-      if (repo.fork) continue;
-
       const meta = loadMeta(repo.name);
+
+      // Skip forks unless explicitly opted in via JSON
+      if (repo.fork && !meta) continue;
 
       // Explicit opt-out
       if (meta?.hideFromSite) continue;
